@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Space Shooter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="ui-overlay">
+      <div id="score-display">⭐ <span id="score">0</span></div>
+      <div id="level-display">LVL <span id="levelNum">1</span></div>
+      <div id="lives-display"><span id="lives">❤️❤️❤️</span></div>
+      <button id="pause-btn" title="Pause / Settings">⏸</button>
+    </div>
+
+    <!-- ── PAUSE SCREEN ── -->
+    <div id="pause-screen" class="screen hidden">
+      <h1>⏸ Paused</h1>
+      <p class="subtitle">Game is paused</p>
+      <div class="start-btns">
+        <button id="resume-btn">▶ Resume</button>
+        <button id="pause-settings-btn">⚙️ Settings</button>
+        <button id="pause-menu-btn">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- Level Up Banner -->
+    <div id="level-banner" class="hidden">LEVEL UP!</div>
+
+    <!-- Level Progress Bar -->
+    <div id="level-progress-bar" class="hidden">
+      <div id="level-progress-track">
+        <div id="level-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- ── START SCREEN ── -->
+    <div id="start-screen" class="screen">
+      <h1>🚀 Space Shooter</h1>
+      <p class="subtitle">15 Levels of Chaos</p>
+
+      <div class="difficulty-row">
+        <span class="label">Difficulty:</span>
+        <div class="diff-btns">
+          <button class="diff-btn active" data-diff="easy">Easy</button>
+          <button class="diff-btn" data-diff="normal">Normal</button>
+          <button class="diff-btn" data-diff="hard">Hard</button>
+        </div>
+      </div>
+
+      <!-- Gesture quick-toggle on home -->
+      <div class="home-gesture-row">
+        <span class="gesture-icon">🤚</span>
+        <span class="gesture-label">Hand Gesture Control</span>
+        <label class="toggle">
+          <input type="checkbox" id="home-gesture-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="controls-info">
+        <p>⬅️ ➡️ Arrow / A D — Move &nbsp;|&nbsp; Space — Shoot</p>
+        <p>📱 On-screen joystick &amp; fire button on mobile</p>
+        <p>🤚 Hand Gesture — move ☝️ index finger to steer</p>
+      </div>
+
+      <div class="start-btns">
+        <button id="start-btn">▶ Start Game</button>
+        <button id="settings-open-btn">⚙️ Settings</button>
+      </div>
+
+      <p class="hs-line">High Score: <span id="hs-start">0</span></p>
+    </div>
+
+    <!-- ── PRE-GAME / READY SCREEN ── -->
+    <div id="ready-screen" class="screen hidden">
+      <div class="ready-header">
+        <span class="ready-badge">MISSION BRIEFING</span>
+      </div>
+      <canvas id="ship-preview-canvas" width="120" height="120"></canvas>
+      <div class="ready-info-grid">
+        <div class="ready-info-card">
+          <span class="ric-label">Difficulty</span>
+          <span class="ric-val" id="ready-diff">Normal</span>
+        </div>
+        <div class="ready-info-card">
+          <span class="ric-label">Start Level</span>
+          <span class="ric-val" id="ready-level">1</span>
+        </div>
+        <div class="ready-info-card">
+          <span class="ric-label">Lives</span>
+          <span class="ric-val" id="ready-lives">❤️❤️❤️❤️</span>
+        </div>
+        <div class="ready-info-card">
+          <span class="ric-label">Control</span>
+          <span class="ric-val" id="ready-control">Keyboard</span>
+        </div>
+      </div>
+      <div class="ready-controls-hint">
+        <span class="rch-item">⬅️➡️ Move</span>
+        <span class="rch-div">|</span>
+        <span class="rch-item">⬆️⬇️ Up/Down</span>
+        <span class="rch-div">|</span>
+        <span class="rch-item">SPACE Burst</span>
+        <span class="rch-div">|</span>
+        <span class="rch-item">P Pause</span>
+      </div>
+      <div class="ready-btns">
+        <button id="ready-launch-btn">🚀 Launch!</button>
+        <button id="ready-back-btn" class="sec-btn">← Back</button>
+      </div>
+    </div>
+
+    <!-- ── GAME OVER SCREEN ── -->
+    <div id="game-over-screen" class="screen hidden">
+      <h1>Game Over</h1>
+      <p class="big-score">Score: <span id="final-score">0</span></p>
+      <p>High Score: <span id="high-score">0</span></p>
+      <p>Level Reached: <span id="final-level">1</span></p>
+      <div class="start-btns">
+        <button id="restart-btn">▶ Play Again</button>
+        <button id="menu-btn">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- ── LEVEL COMPLETE SCREEN ── -->
+    <div id="level-complete-screen" class="screen hidden">
+      <h1>🎉 Level <span id="lc-level">1</span> Clear!</h1>
+      <p class="big-score">Score: <span id="lc-score">0</span></p>
+      <button id="next-level-btn">Next Level ➡️</button>
+    </div>
+
+    <!-- ── WIN SCREEN ── -->
+    <div id="win-screen" class="screen hidden">
+      <h1>🏆 You Win!</h1>
+      <p class="subtitle">All 15 levels conquered!</p>
+      <p class="big-score">Final Score: <span id="win-score">0</span></p>
+      <p>High Score: <span id="win-hs">0</span></p>
+      <div class="start-btns">
+        <button id="win-restart-btn">▶ Play Again</button>
+        <button id="win-menu-btn">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS PANEL (dialog overlay) ── -->
+    <div id="settings-overlay" class="hidden">
+    <div id="settings-screen">
+      <div class="settings-header">
+        <h1>⚙️ Settings</h1>
+        <button id="settings-close-btn" class="close-btn">✕</button>
+      </div>
+
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="audio">🔊 Audio</button>
+        <button class="tab-btn" data-tab="display">🎨 Display</button>
+        <button class="tab-btn" data-tab="controls">🕹️ Controls</button>
+        <button class="tab-btn" data-tab="game">🎮 Game</button>
+        <button class="tab-btn" data-tab="stats">📊 Stats</button>
+      </div>
+
+      <!-- ── AUDIO TAB ── -->
+      <div class="tab-panel active" id="tab-audio">
+        <div class="settings-section-title">🎵 Music</div>
+
+        <div class="setting-row">
+          <span>Background Music</span>
+          <label class="toggle"><input type="checkbox" id="music-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Music Volume</span>
+          <div class="slider-group">
+            <input type="range" id="music-vol" min="0" max="1" step="0.05" value="0.4" />
+            <span id="music-vol-val" class="val-badge">40%</span>
+          </div>
+        </div>
+
+        <div class="settings-section-title">💥 Sound Effects</div>
+        <div class="setting-row">
+          <span>SFX Enabled</span>
+          <label class="toggle"><input type="checkbox" id="sfx-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>SFX Volume</span>
+          <div class="slider-group">
+            <input type="range" id="sfx-vol" min="0" max="1" step="0.05" value="0.6" />
+            <span id="sfx-vol-val" class="val-badge">60%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Music Style</span>
+          <select id="music-style">
+            <option value="chiptune">🎮 Chiptune</option>
+            <option value="intense">🔥 Intense</option>
+            <option value="calm">🌙 Calm</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── DISPLAY TAB ── -->
+      <div class="tab-panel" id="tab-display">
+        <div class="settings-section-title">✨ Visuals</div>
+
+        <div class="setting-row">
+          <span>Show FPS Counter</span>
+          <label class="toggle"><input type="checkbox" id="fps-toggle" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Particle Effects</span>
+          <label class="toggle"><input type="checkbox" id="particles-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Screen Shake</span>
+          <label class="toggle"><input type="checkbox" id="shake-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Bullet Trails</span>
+          <label class="toggle"><input type="checkbox" id="trails-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Star Density</span>
+          <div class="slider-group">
+            <input type="range" id="star-density" min="20" max="200" step="10" value="90" />
+            <span id="star-density-val" class="val-badge">90</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Star Speed</span>
+          <div class="slider-group">
+            <input type="range" id="star-speed" min="0.2" max="3.0" step="0.1" value="1.0" />
+            <span id="star-speed-val" class="val-badge">1.0×</span>
+          </div>
+        </div>
+
+        <div class="settings-section-title">🚀 Ship</div>
+        <div class="setting-row">
+          <span>Ship Color</span>
+          <div class="color-row">
+            <div class="color-swatch active" data-color="#2a7fff" style="background:#2a7fff"></div>
+            <div class="color-swatch" data-color="#ff3366" style="background:#ff3366"></div>
+            <div class="color-swatch" data-color="#00cc88" style="background:#00cc88"></div>
+            <div class="color-swatch" data-color="#ffaa00" style="background:#ffaa00"></div>
+            <div class="color-swatch" data-color="#cc44ff" style="background:#cc44ff"></div>
+            <div class="color-swatch" data-color="#ffffff" style="background:#fff"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Engine Flame</span>
+          <select id="flame-style">
+            <option value="blue">💙 Blue Ion</option>
+            <option value="orange">🔥 Orange Burn</option>
+            <option value="green">💚 Plasma</option>
+            <option value="rainbow">🌈 Rainbow</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── CONTROLS TAB ── -->
+      <div class="tab-panel" id="tab-controls">
+        <div class="settings-section-title">⌨️ Keyboard</div>
+        <div class="keybind-grid">
+          <span class="key-label">Move Left</span>   <span class="key-chip">◀ / A</span>
+          <span class="key-label">Move Right</span>  <span class="key-chip">▶ / D</span>
+          <span class="key-label">Move Up</span>     <span class="key-chip">▲ / W</span>
+          <span class="key-label">Move Down</span>   <span class="key-chip">▼ / S</span>
+          <span class="key-label">Burst Fire</span>  <span class="key-chip">SPACE</span>
+          <span class="key-label">Pause</span>       <span class="key-chip">P / Esc</span>
+        </div>
+
+        <div class="settings-section-title">🤚 Hand Gesture</div>
+        <div class="setting-row">
+          <span>Gesture Control</span>
+          <label class="toggle"><input type="checkbox" id="gesture-toggle" /><span class="slider"></span></label>
+        </div>
+        <div id="gesture-status" class="gesture-info hidden">
+          <span id="gesture-state-text">Camera: OFF</span>
+        </div>
+        <div class="setting-row">
+          <span>Gesture Sensitivity</span>
+          <div class="slider-group">
+            <input type="range" id="gesture-sens" min="8" max="60" step="2" value="28" />
+            <span id="gesture-sens-val" class="val-badge">28</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Gesture Speed</span>
+          <div class="slider-group">
+            <input type="range" id="gesture-speed" min="1.0" max="5.0" step="0.2" value="2.4" />
+            <span id="gesture-speed-val" class="val-badge">2.4×</span>
+          </div>
+        </div>
+        <div class="gesture-help-box">
+          <p>☝️ Point your <strong>index finger</strong> at camera</p>
+          <p>↕️ ↔️ Move it to steer the ship</p>
+          <p>🚀 Ship auto-fires — no gesture needed to shoot</p>
+        </div>
+
+        <div class="settings-section-title">📱 Mobile</div>
+        <div class="setting-row">
+          <span>Show Touch Controls</span>
+          <label class="toggle"><input type="checkbox" id="mobile-ctrl-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Joystick Size</span>
+          <div class="slider-group">
+            <input type="range" id="joystick-size" min="60" max="130" step="5" value="80" />
+            <span id="joystick-size-val" class="val-badge">80px</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GAME TAB ── -->
+      <div class="tab-panel" id="tab-game">
+        <div class="settings-section-title">🎯 Gameplay</div>
+        <div class="setting-row">
+          <span>Auto-Fire</span>
+          <label class="toggle"><input type="checkbox" id="autofire-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Enemy Count Multiplier</span>
+          <div class="slider-group">
+            <input type="range" id="enemy-mul" min="0.5" max="2.0" step="0.1" value="1.0" />
+            <span id="enemy-mul-val" class="val-badge">1.0×</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Power-up Drop Rate</span>
+          <div class="slider-group">
+            <input type="range" id="powerup-rate" min="5" max="50" step="5" value="20" />
+            <span id="powerup-rate-val" class="val-badge">20%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Boss HP</span>
+          <select id="boss-hp">
+            <option value="3">Easy (3 hits)</option>
+            <option value="5" selected>Normal (5 hits)</option>
+            <option value="8">Hard (8 hits)</option>
+            <option value="12">Brutal (12 hits)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Show Hit Numbers</span>
+          <label class="toggle"><input type="checkbox" id="hitnumbers-toggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <span>Invincibility Frames</span>
+          <div class="slider-group">
+            <input type="range" id="invincible-frames" min="60" max="300" step="20" value="120" />
+            <span id="invincible-frames-val" class="val-badge">2.0s</span>
+          </div>
+        </div>
+
+        <div class="settings-section-title">🎮 Start Options</div>
+        <div class="setting-row">
+          <span>Start Level</span>
+          <select id="start-level-select">
+            <option value="1">Level 1</option>
+            <option value="2">Level 2</option>
+            <option value="3">Level 3</option>
+            <option value="4">Level 4</option>
+            <option value="5">Level 5</option>
+            <option value="6">Level 6</option>
+            <option value="7">Level 7</option>
+            <option value="8">Level 8</option>
+            <option value="9">Level 9</option>
+            <option value="10">Level 10</option>
+            <option value="11">Level 11</option>
+            <option value="12">Level 12</option>
+            <option value="13">Level 13</option>
+            <option value="14">Level 14</option>
+            <option value="15">Level 15</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── STATS TAB ── -->
+      <div class="tab-panel" id="tab-stats">
+        <div class="settings-section-title">🏆 Records</div>
+        <div class="stats-grid">
+          <span class="stat-label">High Score</span>      <span class="stat-val" id="stat-hs">0</span>
+          <span class="stat-label">Games Played</span>    <span class="stat-val" id="stat-games">0</span>
+          <span class="stat-label">Total Kills</span>     <span class="stat-val" id="stat-kills">0</span>
+          <span class="stat-label">Bosses Defeated</span> <span class="stat-val" id="stat-bosses">0</span>
+          <span class="stat-label">Best Level</span>      <span class="stat-val" id="stat-level">1</span>
+          <span class="stat-label">Power-ups Grabbed</span><span class="stat-val" id="stat-powerups">0</span>
+          <span class="stat-label">Total Shots</span>     <span class="stat-val" id="stat-shots">0</span>
+          <span class="stat-label">Accuracy</span>        <span class="stat-val" id="stat-accuracy">0%</span>
+        </div>
+
+        <div class="settings-section-title">⚠️ Reset</div>
+        <div class="danger-zone">
+          <button id="reset-hs-btn" class="danger-btn">🗑️ Reset High Score</button>
+          <button id="reset-stats-btn" class="danger-btn">🗑️ Reset All Stats</button>
+        </div>
+
+        <div class="settings-section-title">ℹ️ About</div>
+        <div class="about-box">
+          <p>🚀 <strong>Space Shooter</strong> v2.0</p>
+          <p>15 levels · Devil enemies · Hand gesture control</p>
+          <p>7 power-ups · Boss battles · Auto-fire</p>
+          <p style="margin-top:8px;color:#88aacc;font-size:0.75rem;">Built with HTML5 Canvas + Web Audio API</p>
+        </div>
+      </div>
+
+      <button id="settings-done-btn" class="done-btn">✔ Save &amp; Close</button>
+    </div><!-- end #settings-screen -->
+    </div><!-- end #settings-overlay -->
+
+    <!-- ── MOBILE CONTROLS ── -->
+    <div id="mobile-controls">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-thumb"></div>
+        </div>
+      </div>
+      <button id="fire-btn">🔥</button>
+    </div>
+
+    <!-- ── GESTURE OVERLAY ── -->
+    <video id="gesture-video" autoplay playsinline muted></video>
+    <canvas id="gesture-canvas"></canvas>
+    <div id="gesture-indicator" class="hidden">
+      <span id="gesture-arrow">—</span>
+    </div>
+  </div>
+
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="game.js"></script>
+</body>
+</html>
